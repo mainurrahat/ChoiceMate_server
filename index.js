@@ -24,23 +24,48 @@ const client = new MongoClient(uri, {
 
 async function run() {
   try {
-    // Connect the client to the server	(optional starting in v4.7)
+    // Connect the client to the server
     await client.connect();
-    // Send a ping to confirm a successful connection
-    await client.db("admin").command({ ping: 1 });
-    console.log(
-      "Pinged your deployment. You successfully connected to MongoDB!"
-    );
-  } finally {
-    // Ensures that the client will close when you finish/error
-    await client.close();
+
+    console.log("Successfully connected to MongoDB!");
+
+    // Access database and collections
+    const database = client.db("Product_Recommendations");
+    const MyQueryCollection = database.collection("my-query");
+
+    // Get all my-query
+    app.get("/my-query", async (req, res) => {
+      try {
+        const cursor = MyQueryCollection.find();
+        const result = await cursor.toArray();
+        res.send(result);
+      } catch (error) {
+        console.error("Error retrieving my-query items:", error);
+        res.status(500).send("Error retrieving my-query items.");
+      }
+    });
+
+    // Add a new my-query item
+    app.post("/my-query", async (req, res) => {
+      const newItem = req.body;
+      try {
+        const result = await MyQueryCollection.insertOne(newItem);
+        res.send(result);
+      } catch (error) {
+        console.error("Error creating my-query item:", error);
+        res.status(500).send("Error creating my-query item.");
+      }
+    });
+  } catch (error) {
+    console.error("Error connecting to MongoDB:", error);
   }
 }
-run().catch(console.dir);
+
+run();
 
 // Root route
 app.get("/", (req, res) => {
-  res.send("Welcome to the product recomodation   API!");
+  res.send("Welcome to the product recommendation API!");
 });
 
 // Start the Express server
