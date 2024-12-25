@@ -107,7 +107,7 @@ async function run() {
         res.status(500).send("Error retrieving recommendations.");
       }
     });
-    app.get("/my-recommendations", async (req, res) => {
+    app.get("/recommendations-for-me", async (req, res) => {
       const email = req.query.email;
       if (!email) {
         return res.status(400).send({ message: "Email is required" });
@@ -137,10 +137,19 @@ async function run() {
       }
 
       try {
+        console.log("Fetching recommendations for email:", email);
+
         // Get all queries for the user
         const queries = await MyQueryCollection.find({
           userEmail: email,
         }).toArray();
+        console.log("Queries found:", queries);
+
+        if (queries.length === 0) {
+          return res
+            .status(404)
+            .send({ message: "No queries found for this user" });
+        }
 
         // Get all recommendations for those queries
         const recommendations = [];
@@ -148,8 +157,40 @@ async function run() {
           const recs = await RecommendationCollection.find({
             queryId: query._id,
           }).toArray();
+          console.log("Recommendations for query:", query._id, recs);
           recommendations.push(...recs);
         }
+
+        if (recommendations.length > 0) {
+          return res.json(recommendations);
+        } else {
+          return res
+            .status(404)
+            .send({ message: "No recommendations found for this user" });
+        }
+      } catch (error) {
+        console.error("Error fetching recommendations for the user:", error);
+        res
+          .status(500)
+          .send({
+            message: "Error fetching recommendations",
+            error: error.message,
+          });
+      }
+    });
+
+    // Get all recommendations made by the logged-in user (My Recommendations)
+    app.get("/my-recommendations", async (req, res) => {
+      const email = req.query.email; // Correct variable
+      if (!email) {
+        return res.status(400).send({ message: "Email is required" });
+      }
+
+      try {
+        // Use the correct variable 'email' in the query
+        const recommendations = await RecommendationCollection.find({
+          recommenderEmail: email, // Corrected this line
+        }).toArray(); // If you're using MongoDB's native driver, use .toArray()
 
         if (recommendations.length > 0) {
           res.json(recommendations);
@@ -159,10 +200,14 @@ async function run() {
             .send({ message: "No recommendations found for this user" });
         }
       } catch (error) {
-        console.error("Error fetching recommendations for the user:", error);
-        res.status(500).send({ message: "Error fetching recommendations" });
+        console.error("Error fetching recommendations for the user:", error); // Log detailed error
+        res.status(500).send({
+          message: "Error fetching recommendations",
+          error: error.message,
+        });
       }
     });
+    // Delete a recommendation
 
     // Delete a recommendation
     app.delete("/recommendations/:id", async (req, res) => {
