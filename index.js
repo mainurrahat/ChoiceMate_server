@@ -24,7 +24,7 @@ const client = new MongoClient(uri, {
 async function run() {
   try {
     // Connect to the database
-    await client.connect();
+    // await client.connect();
     console.log("Successfully connected to MongoDB!");
 
     const database = client.db("Product_Recommendations");
@@ -335,6 +335,63 @@ async function run() {
           .json({ message: "Failed to update query", error: err.message });
       }
     });
+    //  jwt er kaj
+    // app.post("/jwt", async (req, res) => {
+    //   const email = req.body;
+    //   const token = jwt.sign(email, process.env.SECRET_TOKEN, {
+    //     expiresIn: "1h",
+    //   });
+
+    //   res
+    //     .cookie("token", token, {
+    //       httpOnly: true,
+    //       secure: process.env.NODE_ENV === "production",
+    //       sameSite: process.env.NODE_ENV === "production" ? "none" : "strict",
+    //     })
+    //     .send({ status: true });
+    // });
+
+    // app.post("/logout", async (req, res) => {
+    //   res
+    //     .clearCookie("token", {
+    //       httpOnly: true,
+    //       maxAge: 0,
+    //       secure: process.env.NODE_ENV === "production",
+    //       sameSite: process.env.NODE_ENV === "production" ? "none" : "strict",
+    //     })
+    //     .send({ status: true });
+    // });
+    // 2nd
+    // app.use(
+    //   cors({
+    //     origin: [
+    //       "http://localhost:5173",
+    //       "https://cerviane.firebaseapp.com",
+    //       "https://cerviane.web.app",
+    //     ],
+    //     credentials: true,
+    //   })
+    // );
+
+    // app.use(express.json());
+    // app.use(cookieParser());
+
+    // const verifyToken = (req, res, next) => {
+    //   const token = req.cookies?.token;
+    //   console.log(token);
+
+    //   if (!token) {
+    //     return res.status(401).send({ message: "Unauthorized access" });
+    //   }
+
+    //   jwt.verify(token, process.env.SECRET_TOKEN, (err, decoded) => {
+    //     if (err) {
+    //       return res.status(403).send({ message: "Forbidden access" });
+    //     }
+    //     req.user = decoded;
+    //     next();
+    //   });
+    // };
   } catch (error) {
     console.error("Error connecting to MongoDB:", error);
   }
